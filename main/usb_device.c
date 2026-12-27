@@ -12,12 +12,13 @@
 static bool s_hid_mode;
 static atomic_uint_least16_t s_axis;
 
-// One joystick axis Z, unsigned 16-bit absolute position. No buttons or padding.
+// Experimental automobile simulation brake, unsigned 16-bit absolute position.
+// Same two-byte report as the joystick variant; no buttons or padding.
 static const uint8_t s_report_descriptor[] = {
-    0x05, 0x01,       // Usage Page (Generic Desktop)
-    0x09, 0x04,       // Usage (Joystick)
+    0x05, 0x02,       // Usage Page (Simulation Controls)
+    0x09, 0x02,       // Usage (Automobile Simulation Device)
     0xA1, 0x01,       // Collection (Application)
-    0x09, 0x32,       // Usage (Z)
+    0x09, 0xC5,       // Usage (Brake)
     0x15, 0x00,       // Logical Minimum (0)
     0x27, 0xFF, 0xFF, 0x00, 0x00, // Logical Maximum (65535)
     0x75, 0x10,       // Report Size (16)
@@ -37,7 +38,7 @@ static const tusb_desc_device_t s_device_descriptor = {
     // Espressif development VID/PID; assign licensed IDs before distribution.
     .idVendor = 0x303A,
     .idProduct = 0x4002,
-    .bcdDevice = 0x0101,
+    .bcdDevice = 0x0102,
     .iManufacturer = 1,
     .iProduct = 2,
     .iSerialNumber = 3,
@@ -52,8 +53,8 @@ static const uint8_t s_configuration[] = {
 };
 static char s_serial[13];
 static const char *s_strings[] = {
-    (const char[]) {0x09, 0x04}, "Handbrake", "Handbrake HID + Console",
-    s_serial, "Handbrake Console", "Handbrake Axis",
+    (const char[]) {0x09, 0x04}, "Handbrake", "Handbrake Auto HID + Console",
+    s_serial, "Handbrake Console", "Handbrake Brake Axis",
 };
 
 const uint8_t *tud_hid_descriptor_report_cb(uint8_t instance)
