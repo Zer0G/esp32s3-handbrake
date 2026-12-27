@@ -1,8 +1,8 @@
 <div align="center">
 
-# ESP32-S3 Handbrake — prova HID automobilistica
+# ESP32-S3 Handbrake — prova HID Joystick + Brake
 
-> **Variante sperimentale** per Forza Horizon. Questo ramo cambia solamente la classificazione HID in Simulation Controls (0x02), Automobile Simulation Device (0x02), controllo Brake (0xC5). Il ramo `main` resta il joystick Z funzionante. Il report rimane 16 bit, 0–65535; sensore, calibrazione, NVS e console restano invariati. Compatibilità con Forza da verificare sul PC.
+> **Variante sperimentale** per Forza Horizon. Questo ramo usa una collezione Generic Desktop (0x01), Joystick (0x04), con l'asse dichiarato nella pagina Simulation Controls (0x02), Brake (0xC5). La variante puramente Automobile Simulation Device non veniva enumerata da DirectInput sul PC di prova. Il ramo `main` resta il joystick Z funzionante. Il report rimane 16 bit, 0–65535; sensore, calibrazione, NVS e console restano invariati. Compatibilità con Forza da verificare sul PC.
 
 **Un magnete, un sensore, un solo asse.**<br>
 Firmware per un freno a mano USB con AS5600, calibrazione persistente e console sullo stesso cavo.
@@ -22,7 +22,7 @@ ESP32-S3 Handbrake trasforma la posizione angolare di un magnete in un asse USB
 per un freno a mano. Il sensore AS5600 viene interrogato via I²C: la corsa
 meccanica viene calibrata e convertita nell'intervallo HID **0–65535**.
 
-Il PC vede un **dispositivo HID di simulazione automobilistica con un solo asse Brake e nessun pulsante**, più una porta
+Il PC vede un **joystick HID con un solo asse Brake e nessun pulsante**, più una porta
 seriale USB CDC per monitoraggio e configurazione. Non serve un driver Windows
 personalizzato: il dispositivo è stato verificato con i driver HID e CDC del
 sistema. Nei giochi che consentono l'assegnazione degli assi, associare **Brake**
@@ -82,7 +82,7 @@ le dipendenze dichiarate in `main/idf_component.yml`.
 ```sh
 git clone https://github.com/Zer0G/esp32s3-handbrake.git
 cd esp32s3-handbrake
-git switch experimental/forza-automobile-hid
+git switch experimental/forza-joystick-brake
 idf.py set-target esp32s3
 idf.py build
 idf.py -p PORTA flash
@@ -100,7 +100,7 @@ Nel terminale ESP-IDF, dove Python e pySerial sono disponibili:
 python -m serial.tools.miniterm COM42 115200 --echo --eol LF --dtr 1 --rts 0 --exit-char 24
 ```
 
-Usare la porta del dispositivo **Handbrake Auto HID + Console**. `COM42` è un
+Usare la porta del dispositivo **Handbrake Brake HID + Console**. `COM42` è un
 esempio; sostituirla con quella assegnata dal sistema. Il comando funziona
 anche da PowerShell con l'ambiente ESP-IDF attivo.
 
