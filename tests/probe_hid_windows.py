@@ -1,4 +1,4 @@
-"""Read-only Windows probe: inspect the single-axis automobile simulation HID descriptor and report."""
+"""Read-only Windows probe: inspect the single-axis joystick with simulation Brake HID descriptor and report."""
 import ctypes as c
 from ctypes import wintypes as w
 import json
@@ -62,11 +62,11 @@ def probe():
                     assert hid.HidP_GetCaps(data, caps) == 0x110000
                 finally:
                     hid.HidD_FreePreparsedData(data)
-                assert (caps[0], caps[1], caps[2], caps[23], caps[24]) == (2, 2, 3, 0, 1), list(caps)
+                assert (caps[0], caps[1], caps[2], caps[23], caps[24]) == (4, 1, 3, 0, 1), list(caps)
                 report = (w.BYTE * caps[2])()
                 if not hid.HidD_GetInputReport(handle, report, len(report)):
                     raise c.WinError(c.get_last_error())
-                return {"usage": "Automobile Simulation Device", "axes": caps[24], "buttons": caps[23],
+                return {"usage": "Joystick", "axes": caps[24], "buttons": caps[23],
                         "input_report_bytes_with_id": caps[2], "axis": report[1] | report[2] << 8}
             finally:
                 kernel.CloseHandle(handle)
