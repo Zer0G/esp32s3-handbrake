@@ -1,13 +1,15 @@
 <div align="center">
 
-# ESP32-S3 Handbrake
+# ESP32-S3 Handbrake — prova HID automobilistica
+
+> **Variante sperimentale** per Forza Horizon. Questo ramo cambia solamente la classificazione HID in Simulation Controls (0x02), Automobile Simulation Device (0x02), controllo Brake (0xC5). Il ramo `main` resta il joystick Z funzionante. Il report rimane 16 bit, 0–65535; sensore, calibrazione, NVS e console restano invariati. Compatibilità con Forza da verificare sul PC.
 
 **Un magnete, un sensore, un solo asse.**<br>
 Firmware per un freno a mano USB con AS5600, calibrazione persistente e console sullo stesso cavo.
 
 ![ESP32-S3](https://img.shields.io/badge/MCU-ESP32--S3-16213e?style=flat-square)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-6.1-e7352c?style=flat-square)
-![HID](https://img.shields.io/badge/USB_HID-1_asse_Z-00a88f?style=flat-square)
+![HID](https://img.shields.io/badge/USB_HID-1_asse_Brake-00a88f?style=flat-square)
 ![AS5600](https://img.shields.io/badge/Sensore-AS5600_I%C2%B2C-3974cb?style=flat-square)
 
 [Collegamenti](#collegamenti) · [Avvio rapido](#avvio-rapido) · [Console](#console-e-comandi) · [Calibrazione](#calibrazione) · [Test](#test)
@@ -20,16 +22,16 @@ ESP32-S3 Handbrake trasforma la posizione angolare di un magnete in un asse USB
 per un freno a mano. Il sensore AS5600 viene interrogato via I²C: la corsa
 meccanica viene calibrata e convertita nell'intervallo HID **0–65535**.
 
-Il PC vede un **joystick con un solo asse Z e nessun pulsante**, più una porta
+Il PC vede un **dispositivo HID di simulazione automobilistica con un solo asse Brake e nessun pulsante**, più una porta
 seriale USB CDC per monitoraggio e configurazione. Non serve un driver Windows
 personalizzato: il dispositivo è stato verificato con i driver HID e CDC del
-sistema. Nei giochi che consentono l'assegnazione degli assi, associare **Z**
+sistema. Nei giochi che consentono l'assegnazione degli assi, associare **Brake**
 al freno a mano.
 
 ```mermaid
 flowchart LR
     A["Magnete + AS5600<br/>Angolo assoluto · 12 bit"] -->|"I²C · 100 kHz"| B["ESP32-S3<br/>Calibrazione e conversione"]
-    B -->|"USB HID"| C["Freno a mano<br/>1 asse Z · 16 bit"]
+    B -->|"USB HID"| C["Freno a mano<br/>1 asse Brake · 16 bit"]
     B <-->|"USB CDC"| D["Console<br/>Monitor e comandi"]
 ```
 
@@ -37,7 +39,7 @@ flowchart LR
 
 | | |
 | --- | --- |
-| **Un solo asse** | Z assoluto a 16 bit, senza pulsanti o assi aggiuntivi |
+| **Un solo asse** | Brake assoluto a 16 bit, senza pulsanti o assi aggiuntivi |
 | **Sensore senza contatto** | AS5600 a 12 bit, indirizzo I²C `0x36` |
 | **Un solo cavo USB** | HID e console CDC esposti contemporaneamente |
 | **Calibrazione manuale** | Estremi acquisiti dalla posizione corrente o specificati in gradi |
@@ -80,6 +82,7 @@ le dipendenze dichiarate in `main/idf_component.yml`.
 ```sh
 git clone https://github.com/Zer0G/esp32s3-handbrake.git
 cd esp32s3-handbrake
+git switch experimental/forza-automobile-hid
 idf.py set-target esp32s3
 idf.py build
 idf.py -p PORTA flash
@@ -97,7 +100,7 @@ Nel terminale ESP-IDF, dove Python e pySerial sono disponibili:
 python -m serial.tools.miniterm COM42 115200 --echo --eol LF --dtr 1 --rts 0 --exit-char 24
 ```
 
-Usare la porta del dispositivo **Handbrake HID + Console**. `COM42` è un
+Usare la porta del dispositivo **Handbrake Auto HID + Console**. `COM42` è un
 esempio; sostituirla con quella assegnata dal sistema. Il comando funziona
 anche da PowerShell con l'ambiente ESP-IDF attivo.
 
@@ -233,7 +236,7 @@ durante **RESET**, rilascia BOOT e ripeti il flash.
 | Asse fermo a zero | Controlla sensore e calibrazione con `status` |
 | Porta COM occupata durante il flash | Chiudi Miniterm o gli altri monitor seriali |
 | Nessuna porta dopo il cambio modalità | Ricontrolla le porte: HID+CDC e Serial/JTAG possono avere numeri diversi |
-| Il gioco non rileva il freno | Verifica l'associazione all'**asse Z** e il supporto HID del gioco |
+| Il gioco non rileva il freno | Verifica l'associazione all'**asse Brake** e il supporto HID del gioco |
 
 ## Struttura del repository
 
@@ -282,8 +285,7 @@ Con il dispositivo collegato e avviato in HID, su Windows:
 python tests/probe_hid_windows.py
 ```
 
-La verifica interroga il dispositivo e controlla un asse, zero pulsanti e il
-report di input. Non modifica la calibrazione.
+La verifica interroga il dispositivo e controlla la nuova Usage Page e Usage, un asse, zero pulsanti e il report di input. Non modifica la calibrazione. Dopo il flash a gioco chiuso, scollegare e ricollegare il dispositivo. Verificare che Windows esponga il nuovo descriptor; se conserva quello precedente, disinstallare soltanto l'istanza del freno a mano in Gestione dispositivi e ricollegarlo. Avviare Forza con G29 e freno collegati direttamente al PC e provare il binding analogico nel profilo volante personalizzato. Se non funziona, tornare al ramo `main` e riflashare (senza cancellare NVS).
 
 ## Riferimenti
 
